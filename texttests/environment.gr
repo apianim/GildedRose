@@ -1,0 +1,6 @@
+# If your .class files are somewhere else, add the path to the list
+# macOS/Linux
+CLASSPATH:${TEXTTEST_HOME}/build/classes/java/test:${TEXTTEST_HOME}/build/classes/java/main:${TEXTTEST_HOME}/target/classes:${TEXTTEST_HOME}/target/test-classes
+# Windows (uncomment this and comment the macOS/Linux line above)
+#CLASSPATH:${TEXTTEST_HOME}/build/classes/java/test;${TEXTTEST_HOME}/build/classes/java/main;${TEXTTEST_HOME}/target/classes;${TEXTTEST_HOME}/target/test-classes
+PERL5OPT:-I${TEXTTEST_HOME}/perl

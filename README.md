@@ -1,30 +1,109 @@
-# Gilded Rose starting position in Java
+# Gilded Rose (Java) - Refactored Version
 
-## Run the TextTest Fixture from Command-Line
+This repository contains a refactored solution of the Gilded Rose kata in Java.
 
+## What Was Implemented
+
+- `updateQuality()` in `src/main/java/com/gildedrose/GildedRose.java` now delegates item behavior instead of using nested conditionals.
+- Strategy logic is split into separate files under `src/main/java/com/gildedrose/updater/`.
+- Item resolution is handled by `ItemUpdaterResolver` using normalized item names (`trim().toLowerCase()`).
+- Shared quality operations are in `src/main/java/com/gildedrose/util/QualityRules.java`.
+
+### Current Strategy Files
+
+- `NormalItemUpdater`
+- `AgedBrieItemUpdater`
+- `BackstagePassItemUpdater`
+- `ConjuredItemUpdater`
+- `SulfurasItemUpdater`
+
+## Behavior/Policy Decisions
+
+The code follows the kata requirements with one explicit policy choice for invalid starting input:
+
+- `Aged Brie` and `Backstage passes` are capped at `50` through increment rules.
+- `Sulfuras` is always forced to quality `80` and never changes `sellIn`.
+- `Normal` and `Conjured` items are allowed to start above `50` and then decay naturally.
+  - Example: Normal item quality `55` becomes `54` after one update.
+
+This reflects the interpretation that constraints are primarily about update behavior, while still preserving required bounds during increase/decrease operations.
+
+## Project Layout
+
+- `src/main/java/com/gildedrose/GildedRose.java` - orchestration loop
+- `src/main/java/com/gildedrose/Item.java` - kata-owned item model (unchanged)
+- `src/main/java/com/gildedrose/updater/` - strategy implementations + resolver
+- `src/main/java/com/gildedrose/util/QualityRules.java` - shared quality math
+- `src/test/java/com/gildedrose/GildedRoseRequirementsTest.java` - requirements-focused tests
+
+## Get Up And Running
+
+From the `Java/` folder:
+
+```bash
+cd /Users/srldeveloper/workspace/GildedRose-Refactoring-Kata-main/Java
 ```
-./gradlew -q text
+
+### Run the requirements test suite (recommended)
+
+```bash
+mvn test -Dtest=GildedRoseRequirementsTest -q
 ```
 
-### Specify Number of Days
+Note: This suite currently passes.
 
-For e.g. 10 days:
+### Run all tests
 
+```bash
+mvn test -q
 ```
-./gradlew -q text --args 10
+
+`src/test/java/com/gildedrose/GildedRoseTest.java` has been updated from the starter placeholder to a real regression test (`unknownItemUsesNormalUpdateRules`) that verifies unknown item names fall back to normal-item behavior.
+
+## TextTest Approval Tests
+
+This repo now contains TextTest assets under `Java/texttests/`.
+
+### What is configured
+
+- `texttests/config.gr` is set to run the Java fixture (`com.gildedrose.TexttestFixture`).
+- `texttests/environment.gr` classpath points to this `Java/` project layout.
+- `texttests/environment.gr` includes both classpath separator variants:
+  - macOS/Linux active line uses `:`
+  - Windows fallback line uses `;` (commented; uncomment it and comment the macOS/Linux line)
+- `start_texttest.sh` now:
+  - uses `python3` automatically when `python` is not available,
+  - compiles test classes first via `mvn -q test-compile`,
+  - then launches TextTest.
+
+### Run TextTest (console)
+
+```bash
+./start_texttest.sh -b
 ```
 
-You should make sure the gradle commands shown above work when you execute them in a terminal before trying to use TextTest (see below).
+### Run TextTest directly (after venv install)
 
+```bash
+python3 -m venv venv
+venv/bin/pip install texttest
+mvn -q test-compile
+venv/bin/texttest -d . -con -b
+```
 
-## Run the TextTest approval test that comes with this project
+### Current status of approval test
 
-There are instructions in the [TextTest Readme](../texttests/README.md) for setting up TextTest. What's unusual for the Java version is there are two executables listed in [config.gr](../texttests/config.gr) for Java. The first uses Gradle wrapped in a python script. Uncomment these lines to use it:
+The TextTest suite executes successfully, but the `ThirtyDays` approval currently fails because the bundled golden master appears to reflect an older/different requirement interpretation.
 
-    executable:${TEXTTEST_HOME}/Java/texttest_rig.py
-    interpreter:python
+The current refactored implementation is aligned with `GildedRoseRequirements.md` and `src/test/java/com/gildedrose/GildedRoseRequirementsTest.java`.
 
-The other relies on your CLASSPATH being set correctly in [environment.gr](../texttests/environment.gr). Uncomment these lines to use it instead:
+The main visible mismatch is `Conjured` item decay in the TextTest expected output versus the requirement-driven implementation.
 
-    executable:com.gildedrose.TexttestFixture
-    interpreter:java
+Example difference:
+
+- expected: `Conjured Mana Cake, 2, 5`
+- current: `Conjured Mana Cake, 2, 4`
+
+If this behavior is intentional, review the diff and approve a new golden master in TextTest.
+
+For broader TextTest usage details, see `texttests/README.md`.

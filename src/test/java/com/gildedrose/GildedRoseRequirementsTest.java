@@ -263,8 +263,7 @@ class GildedRoseRequirementsTest {
     }
 
     // ========== CONJURED ITEMS ==========
-    // NOTE: Conjured items are NOT YET IMPLEMENTED in the current code.
-    // These tests will fail until refactoring is complete.
+    // Conjured behavior is implemented per requirements: quality degrades twice as fast as normal.
 
     @Test
     @DisplayName("Conjured Item: Quality degrades twice as fast as normal")
@@ -422,7 +421,7 @@ class GildedRoseRequirementsTest {
         Item[] items = new Item[] { new Item("Normal Item", 5, 55) };
         GildedRose app = new GildedRose(items);
         app.updateQuality();
-        assertEquals(49, items[0].quality);  // High input is normalized, then normal decay still applies
+        assertEquals(54, items[0].quality);  // High input decays naturally by 1
         assertEquals(4, items[0].sellIn);
     }
 
